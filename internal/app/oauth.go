@@ -49,7 +49,8 @@ func (app *App) AuthenticateFromWeb(ctx context.Context, port int) (*http.Client
 		ClientID:     app.Config.APIAppCredentials.ClientID,
 		ClientSecret: app.Config.APIAppCredentials.ClientSecret,
 		Logf:         app.Logger.Debugf,
-		Port:         port,
+		Port:         80,
+		RedirectURLHostname: "termite-obliging-badly.ngrok-free.app",
 	}
 
 	token, err := oauth.GetToken(ctx, cfg)
