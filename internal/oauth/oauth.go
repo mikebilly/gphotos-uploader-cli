@@ -36,6 +36,8 @@ type Config struct {
 	Port int
 
 	oAuth2Config *oauth2.Config
+
+	RedirectURLHostname string
 }
 
 // GetToken refresh the provided token or create a new OAuth 2.0 token if the provided one is nil.
@@ -91,12 +93,13 @@ func (c *Config) validateAndSetDefaults() error {
 // flow, blocks until the user completes authorization and is redirected back, and returns the access token.
 func (c *Config) getTokenFromWeb(ctx context.Context) (*oauth2.Token, error) {
 	ready := make(chan string, 1)
-	localServerBindAddress := fmt.Sprintf("127.0.0.1:%d", c.Port)
+	localServerBindAddress := fmt.Sprintf("127.0.0.1:%d", 80)
 	cfg := oauth2cli.Config{
 		OAuth2Config:           *c.oAuth2Config,
 		LocalServerReadyChan:   ready,
 		Logf:                   c.Logf,
 		LocalServerBindAddress: []string{localServerBindAddress},
+		RedirectURLHostname: "termite-obliging-badly.ngrok-free.app",
 	}
 
 	var token *oauth2.Token
