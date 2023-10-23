@@ -3,17 +3,17 @@ package app
 import (
 	"context"
 	"fmt"
-	"github.com/gphotosuploader/gphotos-uploader-cli/internal/datastore/filetracker"
+	"github.com/mikebilly/gphotos-uploader-cli/internal/datastore/filetracker"
 	"net/http"
 	"path/filepath"
 
 	"github.com/spf13/afero"
 	"golang.org/x/oauth2"
 
-	"github.com/gphotosuploader/gphotos-uploader-cli/internal/config"
-	"github.com/gphotosuploader/gphotos-uploader-cli/internal/datastore/tokenmanager"
-	"github.com/gphotosuploader/gphotos-uploader-cli/internal/datastore/upload_tracker"
-	"github.com/gphotosuploader/gphotos-uploader-cli/internal/log"
+	"github.com/mikebilly/gphotos-uploader-cli/internal/config"
+	"github.com/mikebilly/gphotos-uploader-cli/internal/datastore/tokenmanager"
+	"github.com/mikebilly/gphotos-uploader-cli/internal/datastore/upload_tracker"
+	"github.com/mikebilly/gphotos-uploader-cli/internal/log"
 )
 
 const (
@@ -220,7 +220,7 @@ type TokenManager interface {
 
 // UploadSessionTracker represents a service to keep resumable upload sessions.
 //
-// See [gphotosuploader/google-photos-api-client-go] Store interface.
+// See [mikebilly/google-photos-api-client-go] Store interface.
 type UploadSessionTracker interface {
 	Get(fingerprint string) (string, bool)
 	Set(fingerprint string, url string)

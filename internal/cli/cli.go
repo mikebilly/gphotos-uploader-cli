@@ -2,13 +2,13 @@ package cli
 
 import (
 	"fmt"
-	"github.com/gphotosuploader/gphotos-uploader-cli/internal/cli/auth"
-	"github.com/gphotosuploader/gphotos-uploader-cli/internal/cli/flags"
-	"github.com/gphotosuploader/gphotos-uploader-cli/internal/cli/list"
-	"github.com/gphotosuploader/gphotos-uploader-cli/internal/cli/push"
-	"github.com/gphotosuploader/gphotos-uploader-cli/internal/cli/reset"
-	"github.com/gphotosuploader/gphotos-uploader-cli/internal/cli/version"
-	"github.com/gphotosuploader/gphotos-uploader-cli/internal/log"
+	"github.com/mikebilly/gphotos-uploader-cli/internal/cli/auth"
+	"github.com/mikebilly/gphotos-uploader-cli/internal/cli/flags"
+	"github.com/mikebilly/gphotos-uploader-cli/internal/cli/list"
+	"github.com/mikebilly/gphotos-uploader-cli/internal/cli/push"
+	"github.com/mikebilly/gphotos-uploader-cli/internal/cli/reset"
+	"github.com/mikebilly/gphotos-uploader-cli/internal/cli/version"
+	"github.com/mikebilly/gphotos-uploader-cli/internal/log"
 	"github.com/mgutz/ansi"
 	"github.com/sirupsen/logrus"
 	"github.com/spf13/afero"
@@ -30,7 +30,7 @@ $ gphotos-uploder-cli push
 Or you can list your albums in Google Photos by running:
 $ gphotos-uploader-cli list albums
 
-For more information, visit: https://gphotosuploader.github.io/gphotos-uploader-cli.
+For more information, visit: https://mikebilly.github.io/gphotos-uploader-cli.
 `
 	globalFlags *flags.GlobalFlags
 

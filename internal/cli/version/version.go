@@ -1,7 +1,7 @@
 package version
 
 import (
-	"github.com/gphotosuploader/gphotos-uploader-cli/version"
+	"github.com/mikebilly/gphotos-uploader-cli/version"
 	"github.com/spf13/cobra"
 )
 

@@ -3,7 +3,7 @@ package tokenmanager
 import (
 	"encoding/json"
 	"github.com/99designs/keyring"
-	"github.com/gphotosuploader/gphotos-uploader-cli/internal/feedback"
+	"github.com/mikebilly/gphotos-uploader-cli/internal/feedback"
 	"golang.org/x/oauth2"
 	"os"
 )

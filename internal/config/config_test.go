@@ -6,7 +6,7 @@ import (
 
 	"github.com/spf13/afero"
 
-	"github.com/gphotosuploader/gphotos-uploader-cli/internal/config"
+	"github.com/mikebilly/gphotos-uploader-cli/internal/config"
 )
 
 func TestCreate(t *testing.T) {

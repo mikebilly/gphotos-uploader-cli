@@ -1,7 +1,7 @@
 package reset
 
 import (
-	"github.com/gphotosuploader/gphotos-uploader-cli/internal/cli/flags"
+	"github.com/mikebilly/gphotos-uploader-cli/internal/cli/flags"
 	"github.com/spf13/cobra"
 )
 

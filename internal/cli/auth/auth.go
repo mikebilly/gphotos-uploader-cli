@@ -5,8 +5,8 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/gphotosuploader/gphotos-uploader-cli/internal/app"
-	"github.com/gphotosuploader/gphotos-uploader-cli/internal/cli/flags"
+	"github.com/mikebilly/gphotos-uploader-cli/internal/app"
+	"github.com/mikebilly/gphotos-uploader-cli/internal/cli/flags"
 )
 
 // AuthCmd holds the required data for the init cmd

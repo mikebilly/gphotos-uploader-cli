@@ -5,7 +5,7 @@ import (
 	"github.com/stretchr/testify/require"
 	"testing"
 
-	"github.com/gphotosuploader/gphotos-uploader-cli/internal/filter"
+	"github.com/mikebilly/gphotos-uploader-cli/internal/filter"
 )
 
 func TestCompile(t *testing.T) {

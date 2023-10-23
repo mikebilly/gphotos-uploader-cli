@@ -6,9 +6,9 @@ import (
 
 	"github.com/spf13/afero"
 
-	"github.com/gphotosuploader/gphotos-uploader-cli/internal/app"
-	"github.com/gphotosuploader/gphotos-uploader-cli/internal/cli"
-	"github.com/gphotosuploader/gphotos-uploader-cli/internal/cli/flags"
+	"github.com/mikebilly/gphotos-uploader-cli/internal/app"
+	"github.com/mikebilly/gphotos-uploader-cli/internal/cli"
+	"github.com/mikebilly/gphotos-uploader-cli/internal/cli/flags"
 )
 
 func TestNewInitCmd(t *testing.T) {

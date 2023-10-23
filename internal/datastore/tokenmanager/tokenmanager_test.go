@@ -6,7 +6,7 @@ import (
 
 	"golang.org/x/oauth2"
 
-	"github.com/gphotosuploader/gphotos-uploader-cli/internal/datastore/tokenmanager"
+	"github.com/mikebilly/gphotos-uploader-cli/internal/datastore/tokenmanager"
 )
 
 const (
