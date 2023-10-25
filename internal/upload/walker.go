@@ -6,8 +6,6 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/facebookgo/symwalk"
-
 	"github.com/gphotosuploader/gphotos-uploader-cli/internal/log"
 )
 
