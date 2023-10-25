@@ -10,55 +10,49 @@ import (
 	"github.com/gphotosuploader/gphotos-uploader-cli/internal/log"
 )
 
-// ScanFolder return the list of Items{} to be uploaded. It scans the folder and skip
-// non allowed files (includePatterns & excludePattens).
-func (job *UploadFolderJob) ScanFolder(logger log.Logger) ([]FileItem, error) {
+const defaultFileListPath = "/content/drive/MyDrive/gphotos-uploader/config-folder/filelist.txt"
+
+// ScanFolderFromList reads file paths from the specified filelist.txt and returns the list of Items{} to be uploaded.
+func (job *UploadFolderJob) ScanFolderFromList(logger log.Logger) ([]FileItem, error) {
 	var result []FileItem
-	err := symwalk.Walk(job.SourceFolder, job.getItemToUploadFn(&result, logger))
-	return result, err
-}
 
-func (job *UploadFolderJob) getItemToUploadFn(reqs *[]FileItem, logger log.Logger) filepath.WalkFunc {
-	return func(fp string, fi os.FileInfo, errP error) error {
-		if fi == nil {
-			return nil
+	fileList, err := os.Open(defaultFileListPath)
+	if err != nil {
+		return nil, err
+	}
+	defer fileList.Close()
+
+	scanner := bufio.NewScanner(fileList)
+	for scanner.Scan() {
+		filePath := strings.TrimSpace(scanner.Text())
+
+		if filePath == "" {
+			continue // Skip empty lines
 		}
 
-		relativePath := RelativePath(job.SourceFolder, fp)
-
-		// If a directory is excluded, skip it!
-		if fi.IsDir() {
-			if job.Filter.IsExcluded(relativePath) {
-				logger.Debugf("Skipping excluded directory '%s'.", fp)
-				return filepath.SkipDir
-			}
-			return nil
-		}
-
-		// check if the item should be uploaded given the include and exclude patterns in the
-		// configuration file. It uses relative Path from the source folder Path to facilitate
-		// then set up of includePatterns and excludePatterns.
-
-		if !job.Filter.IsAllowed(relativePath) {
-			logger.Debugf("Skipping excluded file '%s'.", fp)
-			return nil
-		}
+		// Note: You might want to adjust this if your file paths are not relative to the source folder
+		relativePath := RelativePath(job.SourceFolder, filePath)
 
 		// check completed uploads db for previous uploads
-		if job.FileTracker.IsUploaded(fp) {
-			logger.Debugf("Skipping already uploaded file '%s'.", fp)
-			return nil
+		if job.FileTracker.IsUploaded(filePath) {
+			logger.Debugf("Skipping already uploaded file '%s'.", filePath)
+			continue
 		}
 
-		logger.Debugf("Adding file '%s' to the upload list for album '%s'.", fp, job.albumName(relativePath))
+		logger.Debugf("Adding file '%s' to the upload list for album '%s'.", filePath, job.albumName(relativePath))
 
 		// set file upload Options depending on folder upload Options
-		*reqs = append(*reqs, FileItem{
-			Path:      fp,
+		result = append(result, FileItem{
+			Path:      filePath,
 			AlbumName: job.albumName(relativePath),
 		})
-		return nil
 	}
+
+	if err := scanner.Err(); err != nil {
+		return nil, err
+	}
+
+	return result, nil
 }
 
 // RelativePath returns a path relative to the base.
