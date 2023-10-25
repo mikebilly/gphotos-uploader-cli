@@ -1,6 +1,7 @@
 package upload
 
 import (
+    "bufio"
 	"os"
 	"path/filepath"
 	"strings"
