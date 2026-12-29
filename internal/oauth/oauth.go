@@ -121,6 +121,9 @@ func (c *Config) getTokenFromWeb(ctx context.Context) (*oauth2.Token, error) {
 		LocalServerReadyChan:   ready,
 		Logf:                   c.Logf,
 		LocalServerBindAddress: c.LocalServerBindAddress,
+		// Without these, Google gives web clients an access token that stops
+		// working after one hour and can't be renewed.
+		AuthCodeOptions: []oauth2.AuthCodeOption{oauth2.AccessTypeOffline, oauth2.ApprovalForce},
 	}
 
 	var token *oauth2.Token

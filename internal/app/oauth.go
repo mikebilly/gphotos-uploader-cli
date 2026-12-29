@@ -2,8 +2,11 @@ package app
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"net/http"
+
+	"golang.org/x/oauth2"
 
 	"github.com/gphotosuploader/gphotos-uploader-cli/internal/oauth"
 )
@@ -37,6 +40,33 @@ func (app *App) AuthenticateFromToken(ctx context.Context) (*http.Client, error)
 	}
 
 	return oauth.Client(ctx, cfg, token)
+}
+
+// RenewSavedToken checks that the saved token can be renewed without the user, by renewing it now.
+func (app *App) RenewSavedToken(ctx context.Context) error {
+	account := app.Config.Account
+
+	token, err := app.TokenManager.Get(account)
+	if err != nil {
+		return fmt.Errorf("there is no saved token: %w", err)
+	}
+	if token.RefreshToken == "" {
+		return errors.New("the saved token can't be renewed")
+	}
+
+	cfg := &oauth.Config{
+		ClientID:     app.Config.APIAppCredentials.ClientID,
+		ClientSecret: app.Config.APIAppCredentials.ClientSecret,
+		Logf:         app.Logger.Debugf,
+	}
+
+	// Only the refresh token is given, so a new access token is always requested.
+	renewed, err := oauth.RefreshToken(ctx, cfg, &oauth2.Token{RefreshToken: token.RefreshToken})
+	if err != nil {
+		return err
+	}
+
+	return app.TokenManager.Put(account, renewed)
 }
 
 type AuthenticationOptions struct {

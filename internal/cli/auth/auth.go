@@ -19,6 +19,7 @@ type AuthCmd struct {
 	Port                int
 	LocalBindAddress    string
 	RedirectURL         string
+	Reuse               bool
 }
 
 func NewCommand(globalFlags *flags.GlobalFlags) *cobra.Command {
@@ -36,6 +37,8 @@ func NewCommand(globalFlags *flags.GlobalFlags) *cobra.Command {
 	authCmd.Flags().StringVar(&cmd.LocalBindAddress, "local-bind-address", "127.0.0.1", "local address on which the auth server will listen")
 	authCmd.Flags().StringVar(&cmd.RedirectURL, "redirect-url", "", "URL of the redirect URL to use for authentication, (e.g. http://localhost:12345)")
 
+	authCmd.Flags().BoolVar(&cmd.Reuse, "reuse", false, "use the saved token if it still can be renewed, without opening the browser; fails if it can't")
+
 	return authCmd
 }
 
@@ -48,6 +51,14 @@ func (cmd *AuthCmd) Run(cobraCmd *cobra.Command, args []string) error {
 	defer func() {
 		_ = cli.Stop()
 	}()
+
+	if cmd.Reuse {
+		if err := cli.RenewSavedToken(ctx); err != nil {
+			return fmt.Errorf("a new sign-in is needed: %w", err)
+		}
+		cli.Logger.Donef("Saved sign-in reused for account '%s'", cli.Config.Account)
+		return nil
+	}
 
 	// Validate the redirect URL if it is set.
 	if cmd.RedirectURL != "" {
