@@ -2,6 +2,7 @@ package push
 
 import (
 	"context"
+	"fmt"
 	gphotos "github.com/gphotosuploader/google-photos-api-client-go/v3"
 	"github.com/gphotosuploader/google-photos-api-client-go/v3/uploader"
 	"github.com/gphotosuploader/gphotos-uploader-cli/internal/app"
@@ -21,6 +22,7 @@ type PushCmd struct {
 
 	// command flags
 	DryRunMode bool
+	FileList   string
 }
 
 func NewCommand(globalFlags *flags.GlobalFlags) *cobra.Command {
@@ -35,6 +37,7 @@ func NewCommand(globalFlags *flags.GlobalFlags) *cobra.Command {
 	}
 
 	pushCmd.Flags().BoolVar(&cmd.DryRunMode, "dry-run", false, "Dry run mode")
+	pushCmd.Flags().StringVar(&cmd.FileList, "file-list", "", "Upload only the files listed in this text file (one path per line) instead of scanning the source folders")
 
 	return pushCmd
 }
@@ -81,10 +84,18 @@ func (cmd *PushCmd) push(ctx context.Context, cli *app.App, photosService *gphot
 		}
 
 		// get UploadItem{} to be uploaded to Google Photos.
-		itemsToUpload, err := folder.ScanFolder(cli.Logger)
-		if err != nil {
-			cli.Logger.Fatalf("Failed to process location '%s': %s", config.SourceFolder, err)
-			continue
+		var itemsToUpload []upload.FileItem
+		if cmd.FileList != "" {
+			itemsToUpload, err = folder.ScanFileList(cmd.FileList, cli.Logger)
+			if err != nil {
+				return fmt.Errorf("reading file list '%s': %w", cmd.FileList, err)
+			}
+		} else {
+			itemsToUpload, err = folder.ScanFolder(cli.Logger)
+			if err != nil {
+				cli.Logger.Fatalf("Failed to process location '%s': %s", config.SourceFolder, err)
+				continue
+			}
 		}
 
 		totalItems := len(itemsToUpload)

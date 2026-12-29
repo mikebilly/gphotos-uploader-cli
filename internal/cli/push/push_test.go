@@ -212,6 +212,30 @@ func TestPushCmd_push(t *testing.T) {
 		assert.Zero(t, env.uploader.calls)
 	})
 
+	t.Run("Should upload only the files in the file list", func(t *testing.T) {
+		env := newPushEnv(t, config.FolderUploadJob{}, "a.jpg", "b é.jpg", "old.jpg", "unlisted.jpg")
+		env.tracker.uploaded[env.path("old.jpg")] = true
+		list := filepath.Join(t.TempDir(), "list.txt")
+		content := env.path("b é.jpg") + "\r\n\n" + env.path("missing.jpg") + "\n" + env.path("old.jpg") + "\n" + env.path("a.jpg")
+		require.NoError(t, os.WriteFile(list, []byte(content), 0600))
+		env.fileList = list
+
+		require.NoError(t, env.run(false))
+
+		// In the order of the list, not sorted.
+		require.Len(t, env.media.created, 2)
+		assert.Equal(t, env.path("b é.jpg"), env.media.created[0].filename)
+		assert.Equal(t, env.path("a.jpg"), env.media.created[1].filename)
+	})
+
+	t.Run("Should fail when the file list can't be read", func(t *testing.T) {
+		env := newPushEnv(t, config.FolderUploadJob{}, "a.jpg")
+		env.fileList = env.path("no-such-list.txt")
+
+		assert.ErrorContains(t, env.run(false), "reading file list")
+		assert.Zero(t, env.uploader.calls)
+	})
+
 	t.Run("Should process every configured job", func(t *testing.T) {
 		env := newPushEnv(t, config.FolderUploadJob{}, "a.jpg")
 		other := t.TempDir()
@@ -234,6 +258,7 @@ type pushEnv struct {
 	uploader *fakeUploader
 	albums   *fakeAlbums
 	media    *fakeMediaItems
+	fileList string
 }
 
 func newPushEnv(t *testing.T, job config.FolderUploadJob, files ...string) *pushEnv {
@@ -264,6 +289,7 @@ func (e *pushEnv) run(dryRun bool) error {
 	cmd := &PushCmd{
 		GlobalFlags: &flags.GlobalFlags{Debug: true}, // Debug hides the progress bar.
 		DryRunMode:  dryRun,
+		FileList:    e.fileList,
 	}
 	photos := &gphotos.Client{Uploader: e.uploader, Albums: e.albums, MediaItems: e.media}
 	return cmd.push(context.Background(), e.cli, photos)

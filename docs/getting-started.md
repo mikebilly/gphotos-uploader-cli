@@ -157,6 +157,14 @@ gphotos-uploader-cli push --dry-run
 
 > Albums are still created in dry-run mode. Add `--debug` to list each file that would be uploaded.
 
+### Uploading a list of files
+
+Use `--file-list` to upload only the files listed in a text file, one path per line, instead of scanning the source folders. The include and exclude patterns are not applied to the list. Use it with a single job in the configuration:
+
+```shell
+gphotos-uploader-cli push --file-list /path/to/list.txt
+```
+
 ### Running push again
 
 Run `push` as often as you like, for example from a cron job. Files that were already uploaded are skipped, so only new or modified files are sent to Google Photos.
