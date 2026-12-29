@@ -23,6 +23,8 @@ type PushCmd struct {
 	// command flags
 	DryRunMode bool
 	FileList   string
+	Batch      bool
+	Workers    int
 }
 
 func NewCommand(globalFlags *flags.GlobalFlags) *cobra.Command {
@@ -38,6 +40,9 @@ func NewCommand(globalFlags *flags.GlobalFlags) *cobra.Command {
 
 	pushCmd.Flags().BoolVar(&cmd.DryRunMode, "dry-run", false, "Dry run mode")
 	pushCmd.Flags().StringVar(&cmd.FileList, "file-list", "", "Upload only the files listed in this text file (one path per line) instead of scanning the source folders")
+
+	pushCmd.Flags().BoolVar(&cmd.Batch, "batch", false, "Upload several files at once and create media items in groups of 50, which needs far fewer API requests")
+	pushCmd.Flags().IntVar(&cmd.Workers, "workers", 5, "Number of files to upload at once with --batch")
 
 	return pushCmd
 }
@@ -55,6 +60,13 @@ func (cmd *PushCmd) Run(cobraCmd *cobra.Command, args []string) error {
 	photosService, err := newPhotosService(cli.Client, cli.UploadSessionTracker, cli.Logger)
 	if err != nil {
 		return err
+	}
+
+	if cmd.Batch {
+		photosService.Uploader, err = newBatchUploader(cli.Client, cli.UploadSessionTracker, cli.Logger)
+		if err != nil {
+			return err
+		}
 	}
 
 	return cmd.push(ctx, cli, photosService)
@@ -110,6 +122,15 @@ func (cmd *PushCmd) push(ctx context.Context, cli *app.App, photosService *gphot
 			albumId, err := getOrCreateAlbum(ctx, photosService.Albums, albumName)
 			if err != nil {
 				cli.Logger.Failf("Unable to create album '%s': %s", albumName, err)
+				continue
+			}
+
+			if cmd.Batch && !cmd.DryRunMode {
+				n, err := cmd.pushBatches(ctx, cli, photosService.Uploader, photosService.MediaItems, albumId, files, config, uploadedItems, totalItems, bar)
+				uploadedItems += n
+				if err != nil {
+					return err
+				}
 				continue
 			}
 

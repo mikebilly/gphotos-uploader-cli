@@ -165,6 +165,14 @@ Use `--file-list` to upload only the files listed in a text file, one path per l
 gphotos-uploader-cli push --file-list /path/to/list.txt
 ```
 
+### Uploading faster
+
+Add `--batch` to upload several files at once (`--workers`, 5 by default) and to create the media items in groups of up to 50. Small files then need about one API request instead of four, so more files fit in the daily quota. Interrupted uploads are tried again, and only files confirmed by Google Photos are recorded as uploaded:
+
+```shell
+gphotos-uploader-cli push --batch
+```
+
 ### Running push again
 
 Run `push` as often as you like, for example from a cron job. Files that were already uploaded are skipped, so only new or modified files are sent to Google Photos.
